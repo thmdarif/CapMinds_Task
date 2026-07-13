@@ -1,0 +1,263 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>CAPMINDS Appointment Scheduler</title>
+    <link rel="icon" href="images/logo.jpeg" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Open+Sans:wght@400;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="./styles.css" />
+  </head>
+  <body>
+    <div class="app-container">
+      <!-- Header -->
+      <header class="app-header">
+        <div class="caplogo">
+          <img src="images/logo.jpeg" alt="CAPMINDS Logo" class="cap-img" />
+          <span>CAPMINDS</span>
+        </div>
+        <button class="btn-primary" id="bookAppointmentBtn">
+          + Book Appointment
+        </button>
+      </header>
+
+      <!-- Sidebar -->
+      <aside class="sidebar" id="sidebar">
+        <button
+          class="sidebar-toggle"
+          id="sidebarToggle"
+          aria-label="Toggle sidebar"
+          title="Toggle Sidebar"
+        >
+          <img src="images/chevrons-left.png" alt="" />
+          <!-- << -->
+        </button>
+        <nav class="sidebar-nav">
+          <button class="nav-item" data-view="calendar" title="Calendar">
+            <span class="nav-icon">
+              <img src="images/calendar.png" alt="" />
+            </span>
+
+            <span class="nav-label">Calendar</span>
+          </button>
+          <button
+            class="nav-item active"
+            data-view="dashboard"
+            title="Dashboard"
+          >
+            <span class="nav-icon">
+              <img src="images/layout-dashboard.png" alt="" />
+            </span>
+            <span class="nav-label">Dashboard</span>
+          </button>
+        </nav>
+      </aside>
+
+      <!-- Main Content -->
+      <main class="main-content">
+        <!-- Dashboard View -->
+        <section class="view" id="dashboardView" data-view="dashboard">
+          <div class="dashboard-header">
+            <h1>Practice Dashboard</h1>
+          </div>
+
+          <div class="filters-section">
+            <div class="filter-group">
+              <input
+                type="text"
+                id="patientSearchInput"
+                class="search-input"
+                placeholder="Patient Search"
+              />
+            </div>
+            <div class="filter-group">
+              <input
+                type="text"
+                id="doctorSearchInput"
+                class="search-input"
+                placeholder="Doctor Search"
+              />
+            </div>
+            <div class="filter-group">
+              <input type="date" id="dateFromInput" class="date-input" />
+              <span class="filter-dash">–</span>
+              <input type="date" id="dateToInput" class="date-input" />
+            </div>
+            <button class="btn-secondary" id="filterUpdateBtn">Update</button>
+          </div>
+
+          <div class="appointments-table-wrapper">
+            <table class="appointments-table">
+              <thead>
+                <tr>
+                  <th>Patient</th>
+                  <th>Doctor</th>
+                  <th>Hospital</th>
+                  <th>Specialty</th>
+                  <th>Select Date</th>
+                  <th>Select Time</th>
+                  <th>Action</th>
+                </tr>
+              </thead>
+              <tbody id="appointmentTableBody">
+                <!-- Populated by JS -->
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+        <!-- Calendar View -->
+        <section
+          class="view"
+          id="calendarView"
+          data-view="calendar"
+          style="display: none"
+        >
+          <div class="calendar-header">
+            <div class="calendar-controls">
+              <button class="btn-calendar" id="prevMonthBtn">‹</button>
+              <div class="calendar-month-year">
+                <span id="calendarMonthYear"> </span>
+              </div>
+              <button class="btn-calendar" id="nextMonthBtn">›</button>
+            </div>
+            <div class="calendar-actions">
+              <button class="btn-secondary" id="todayBtn">Today</button>
+
+              <div class="calendar-actions">
+                <select id="monthSelect" class="btn-secondary">
+                  <option value="" selected>Month</option>
+                  <option value="0">January</option>
+                  <option value="1">February</option>
+                  <option value="2">March</option>
+                  <option value="3">April</option>
+                  <option value="4">May</option>
+                  <option value="5">June</option>
+                  <option value="6">July</option>
+                  <option value="7">August</option>
+                  <option value="8">September</option>
+                  <option value="9">October</option>
+                  <option value="10">November</option>
+                  <option value="11">December</option>
+                </select>
+              </div>
+            </div>
+          </div>
+          <hr gap="3px" />
+
+          <div class="doctor-name-display" id="doctorNameDisplay">
+            <!-- Populated by JS -->
+          </div>
+          <hr gap="3px" />
+
+          <div class="calendar-grid-wrapper">
+            <div class="calendar-grid" id="calendarGrid">
+              <!-- Populated by JS -->
+            </div>
+          </div>
+        </section>
+      </main>
+    </div>
+
+    <!-- Modal: Schedule Appointment -->
+    <div class="modal-overlay" id="modalOverlay" style="display: none">
+      <div class="modal">
+        <div class="modal-header">
+          <h2>Schedule Appointment</h2>
+          <button class="modal-close" id="modalCloseBtn">×</button>
+        </div>
+        <form class="appointment-form" id="appointmentForm">
+          <div class="form-row">
+            <div class="form-group">
+              <label for="patientNameField">Patient Name</label>
+              <input
+                type="text"
+                id="patientNameField"
+                class="form-input"
+                placeholder="Enter Patient Name"
+                required
+              />
+              <span class="error-message" id="patientNameError"></span>
+            </div>
+            <div class="form-group">
+              <label for="doctorNameField">Doctor Name</label>
+              <select id="doctorNameField" class="form-input" required>
+                <option value="">Select Doctor</option>
+                <option>James Marry</option>
+                <option>Dr. Sarah Johnson</option>
+                <option>Dr. Ahmed Khan</option>
+                <option>Dr. Emily Davis</option>
+              </select>
+              <span class="error-message" id="doctorNameError"></span>
+            </div>
+          </div>
+
+          <div class="form-row">
+            <div class="form-group">
+              <label for="hospitalNameField">Hospital Name</label>
+              <select id="hospitalNameField" class="form-input" required>
+                <option value="">Select Hospital</option>
+                <option>Salus Center (General Hospital)</option>
+                <option>Ultracare (General Hospital)</option>
+                <option>City Medical Center</option>
+                <option>Regional Hospital</option>
+              </select>
+              <span class="error-message" id="hospitalNameError"></span>
+            </div>
+            <div class="form-group">
+              <label for="specialtyField">Specialty</label>
+              <select id="specialtyField" class="form-input" required>
+                <option value="">Select Specialty</option>
+                <option>Dermatology</option>
+                <option>Cardiology</option>
+                <option>Orthopedics</option>
+                <option>Neurology</option>
+              </select>
+              <span class="error-message" id="specialtyError"></span>
+            </div>
+          </div>
+
+          <div class="form-row">
+            <div class="form-group">
+              <label for="dateField">Select Date</label>
+              <input type="date" id="dateField" class="form-input" required />
+              <span class="error-message" id="dateError"></span>
+            </div>
+            <div class="form-group">
+              <label for="timeField">Select Time</label>
+              <input type="time" id="timeField" class="form-input" required />
+              <span class="error-message" id="timeError"></span>
+            </div>
+          </div>
+
+          <div class="form-row">
+            <div class="form-group full-width">
+              <label for="reasonField">Reason</label>
+              <textarea
+                id="reasonField"
+                class="form-input"
+                rows="4"
+                placeholder="Enter reason for appointment"
+              ></textarea>
+              <span class="error-message" id="reasonError"></span>
+            </div>
+          </div>
+
+          <div class="modal-actions">
+            <button type="button" class="btn-secondary" id="modalCancelBtn">
+              Cancel
+            </button>
+            <button type="submit" class="btn-primary">Save</button>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <script src="app.js"></script>
+  </body>
+</html>
